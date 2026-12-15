@@ -44,6 +44,7 @@ async function main(): Promise<void> {
 
   const app = buildServer({
     config,
+    db,
     logger: true,
     health: async (): Promise<HealthStatus> => {
       if (indexer) return indexer.health();
