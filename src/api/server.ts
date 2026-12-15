@@ -8,6 +8,7 @@ import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Config } from "../config.js";
 import type { Db } from "../db/pool.js";
+import { registerBotRoutes } from "./routes/bots.js";
 import { registerLeaderboardRoutes } from "./routes/leaderboard.js";
 import { registerMatchRoutes } from "./routes/matches.js";
 import { registerPlayerRoutes } from "./routes/players.js";
@@ -122,6 +123,7 @@ function registerDataRoutes(app: FastifyInstance, deps: ServerDeps): void {
     registerMatchRoutes(app, deps.db);
     registerPlayerRoutes(app, deps.db);
     registerLeaderboardRoutes(app, deps.db);
+    registerBotRoutes(app, deps.db);
   } else {
     // No database configured: say so plainly instead of serving
     // empty lists dressed as live data.
