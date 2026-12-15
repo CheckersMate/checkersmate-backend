@@ -20,7 +20,7 @@ async function tableNames(database: Db): Promise<string[]> {
 describe("migrations", () => {
   it("migrates up, is idempotent, migrates down and up again", async () => {
     db = pgliteDb();
-    expect(await migrateUp(db)).toEqual(["0001_init"]);
+    expect(await migrateUp(db)).toEqual(["0001_init", "0002_event_ids"]);
     expect(await tableNames(db)).toEqual([
       "bot_games",
       "indexer_cursor",
@@ -35,10 +35,10 @@ describe("migrations", () => {
     // Second run applies nothing.
     expect(await migrateUp(db)).toEqual([]);
 
-    expect(await migrateDown(db)).toEqual(["0001_init"]);
+    expect(await migrateDown(db, 2)).toEqual(["0002_event_ids", "0001_init"]);
     expect(await tableNames(db)).toEqual(["schema_migrations"]);
 
-    expect(await migrateUp(db)).toEqual(["0001_init"]);
+    expect(await migrateUp(db)).toEqual(["0001_init", "0002_event_ids"]);
     expect(await tableNames(db)).toContain("matches");
   });
 
