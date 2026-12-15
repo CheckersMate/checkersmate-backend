@@ -42,6 +42,8 @@ export interface MatchSnapshot {
   playerDark: string | null;
   board: Uint8Array;
   turn: string;
+  stake: bigint;
+  secondsPerMove: bigint;
   winner: string | null;
   moveDeadline: bigint;
   moveCount: number;
@@ -128,6 +130,8 @@ export function decodeMatchSnapshot(value: unknown): MatchSnapshot {
         ? new Uint8Array(board)
         : new Uint8Array(board as ArrayLike<number>),
     turn: String(m["turn"]),
+    stake: BigInt(m["stake"] as bigint),
+    secondsPerMove: BigInt(m["seconds_per_move"] as bigint),
     winner: optAddress(m["winner"]),
     moveDeadline: BigInt(m["move_deadline"] as bigint),
     moveCount: Number(m["move_count"]),

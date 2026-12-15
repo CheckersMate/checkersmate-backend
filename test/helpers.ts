@@ -3,6 +3,10 @@
 // migrations and queries unchanged; only the driver differs.
 // The one visible difference is type mapping, which the code
 // already normalises with casts (BIGINT to text, counts to int).
+//
+// PGlite startup takes seconds, so one instance is shared per
+// test file and truncated between tests; close() is a no-op for
+// the shared instance.
 
 import { PGlite } from "@electric-sql/pglite";
 import { migrateUp } from "../src/db/migrate.js";
@@ -36,9 +40,19 @@ export function pgliteDb(): Db {
   return db;
 }
 
+let shared: Db | null = null;
+
 /** A migrated, empty test database. Close it when done. */
 export async function testDb(): Promise<Db> {
-  const db = pgliteDb();
-  await migrateUp(db);
-  return db;
+  if (!shared) {
+    shared = pgliteDb();
+    await migrateUp(shared);
+  }
+  await shared.exec(
+    `TRUNCATE matches, moves, players, rating_updates,
+              processed_events, indexer_cursor, bot_games
+     RESTART IDENTITY CASCADE`,
+  );
+  const inner = shared;
+  return { ...inner, close: async () => undefined };
 }
