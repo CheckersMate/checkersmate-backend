@@ -1,0 +1,35 @@
+{
+  "dependencies": {
+    "@fastify/cors": "11.4.3",
+    "@fastify/rate-limit": "11.3.0",
+    "@stellar/stellar-sdk": "17.4.0",
+    "fastify": "5.12.9",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "typescript7": "npm:typescript@7.0.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "name": "checkersmate-backend",
+  "packageManager": "pnpm@10.28.0",
+  "private": true,
+  "scripts": {
+    "build": "node_modules/typescript7/bin/tsc -p tsconfig.build.json && mkdir -p dist/db && cp -r src/db/migrations dist/db/migrations",
+    "lint": "eslint . --max-warnings 0",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "node_modules/typescript7/bin/tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
