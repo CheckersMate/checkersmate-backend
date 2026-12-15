@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS bot_games;
+DROP TABLE IF EXISTS indexer_cursor;
+DROP TABLE IF EXISTS processed_events;
+DROP TABLE IF EXISTS rating_updates;
+DROP TABLE IF EXISTS players;
+DROP TABLE IF EXISTS moves;
+DROP TABLE IF EXISTS matches;
