@@ -164,8 +164,21 @@ export class Indexer {
         );
         applied += await this.applyPage(state, result.events);
         if (result.cursor) state.cursor = result.cursor;
+        if (result.events.length < this.pageLimit()) {
+          // A short page means getEvents scanned through its
+          // latestLedger and returned every matching event, so
+          // we are caught up to there even if no event landed
+          // in the tail ledgers. Without this, latestLedger
+          // freezes at the last event's ledger and lag grows
+          // forever on a quiet contract.
+          state.latestLedger = Math.max(
+            state.latestLedger,
+            result.latestLedger,
+          );
+          await saveCursor(this.options.db, state);
+          break;
+        }
         await saveCursor(this.options.db, state);
-        if (result.events.length < this.pageLimit()) break;
       }
     } catch (cause) {
       if (cause instanceof RpcRetentionError) {

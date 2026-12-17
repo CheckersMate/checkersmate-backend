@@ -110,9 +110,69 @@ describe("indexer poller", () => {
       opponent: null,
       stake: 20_000_000n,
     });
+    // The short page scanned through ledger 910, so we are
+    // caught up to 910 even though the last event was at 905.
     expect(await indexer.health()).toEqual({
-      latestLedger: 905,
-      lag: 5,
+      latestLedger: 910,
+      lag: 0,
+      gap: null,
+    });
+  });
+
+  it("advances to chain head across empty pages", async () => {
+    db = await testDb();
+    const transport = new FakeTransport();
+    transport.pages = [
+      {
+        events: [matchCreated("e1", 903, 1n)],
+        latestLedger: 910,
+        cursor: "cursor-1",
+      },
+    ];
+    const indexer = recordingIndexer(db, transport, []);
+    await indexer.pollOnce();
+    expect((await indexer.health()).latestLedger).toBe(910);
+
+    // Quiet contract: re-check window page, then an empty page
+    // at a newer head. latestLedger must follow the head, not
+    // freeze at the last event, and lag must stay at zero.
+    transport.pages = [
+      { events: [], latestLedger: 1500, cursor: "cursor-2" },
+      { events: [], latestLedger: 1500, cursor: "cursor-2" },
+    ];
+    expect(await indexer.pollOnce()).toBe(0);
+    expect(await indexer.health()).toEqual({
+      latestLedger: 1500,
+      lag: 0,
+      gap: null,
+    });
+  });
+
+  it("catches up to chain head over multiple full pages", async () => {
+    db = await testDb();
+    const transport = new FakeTransport();
+    transport.pages = [
+      {
+        events: [matchCreated("e1", 903, 1n), matchCreated("e2", 904, 2n)],
+        latestLedger: 920,
+        cursor: "cursor-1",
+      },
+      {
+        events: [matchCreated("e3", 910, 3n), matchCreated("e4", 911, 4n)],
+        latestLedger: 920,
+        cursor: "cursor-2",
+      },
+      { events: [], latestLedger: 920, cursor: "cursor-3" },
+    ];
+    const handled: ContractEvent[] = [];
+    const indexer = recordingIndexer(db, transport, handled, {
+      pageLimit: 2,
+    });
+    expect(await indexer.pollOnce()).toBe(4);
+    expect(handled.map((e) => e.ledger)).toEqual([903, 904, 910, 911]);
+    expect(await indexer.health()).toEqual({
+      latestLedger: 920,
+      lag: 0,
       gap: null,
     });
   });
